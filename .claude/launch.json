@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "pwa-preview",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["--yes", "serve", "apps/mobile/dist", "-l", "5055", "-s"],
+      "port": 5055
+    }
+  ]
+}

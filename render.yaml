@@ -1,0 +1,38 @@
+# Blueprint do Render para a API "Na Mulada Receitas".
+# Deploy via Docker (usa o Dockerfile da raiz do monorepo).
+# Os valores das variáveis sensíveis NÃO ficam aqui — defina no painel do Render
+# (Environment) ou marque como secret. NUNCA versione segredos.
+services:
+  - type: web
+    name: namulada-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    # O Render injeta a porta via env PORT; o server já a respeita.
+    envVars:
+      # Chave do provedor de IA (OpenAI ou OpenRouter). Sem ela, /ai responde 503.
+      - key: OPENAI_API_KEY
+        sync: false
+      # URL base do provedor compatível com a OpenAI (ex.: https://openrouter.ai/api/v1).
+      - key: OPENAI_BASE_URL
+        sync: false
+      # Modelo de visão+texto (OCR de foto + estruturação).
+      - key: AI_VISION_MODEL
+        sync: false
+      # Modelo multimodal de áudio (ditado -> transcrição).
+      - key: AI_AUDIO_MODEL
+        sync: false
+      # Modelo de geração de imagem.
+      - key: AI_IMAGE_MODEL
+        sync: false
+      # Allowlist de origens do CORS — defina a URL do PWA (obrigatória em produção).
+      - key: CORS_ORIGIN
+        sync: false
+      # Ambiente.
+      - key: NODE_ENV
+        value: production
+      # Token opcional para proteger as rotas /ai (Authorization: Bearer <token>).
+      - key: API_TOKEN
+        sync: false

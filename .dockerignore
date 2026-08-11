@@ -1,0 +1,39 @@
+# Não enviar para o contexto de build (mantém a imagem enxuta e o build rápido).
+
+# Dependências e artefatos de build (reinstalados/recriados no container).
+node_modules
+**/node_modules
+dist
+**/dist
+build
+**/build
+*.tsbuildinfo
+
+# Git e metadados.
+.git
+.gitignore
+
+# Segredos — NUNCA vão para a imagem (o host injeta as envs).
+.env
+.env.*
+!.env.example
+
+# Expo / mobile — a imagem é só da API.
+apps/mobile
+**/.expo
+**/.expo-shared
+web-build
+expo-qr.png
+
+# Logs, cobertura, editores.
+*.log
+npm-debug.*
+coverage
+.idea
+.vscode
+.DS_Store
+Thumbs.db
+
+# Docs/config que não afetam o runtime da API.
+docs
+README.md
