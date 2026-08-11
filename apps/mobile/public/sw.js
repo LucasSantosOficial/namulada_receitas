@@ -9,8 +9,17 @@
  *    revalidate — serve do cache na hora e atualiza em segundo plano.
  *  - Requisições à API de IA e cross-origin: passam direto (não cacheamos IA).
  */
-const CACHE = 'namulada-shell-v1';
-const APP_SHELL = ['/', '/index.html', '/manifest.json'];
+const CACHE = 'namulada-shell-v2';
+
+// Base path do deploy (GitHub Pages sob subcaminho do repositório).
+// O SW é servido em `${BASE_PATH}/sw.js` e controla apenas `${BASE_PATH}/`.
+// Precisa casar com `expo.experiments.baseUrl` (app.json) e com o base path
+// usado em +html.tsx / manifest.json.
+const BASE_PATH = '/namulada_receitas';
+
+const SHELL_ROOT = BASE_PATH + '/';
+const SHELL_INDEX = BASE_PATH + '/index.html';
+const APP_SHELL = [SHELL_ROOT, SHELL_INDEX, BASE_PATH + '/manifest.json'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -44,10 +53,10 @@ self.addEventListener('fetch', (event) => {
       fetch(req)
         .then((res) => {
           const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put('/index.html', copy));
+          caches.open(CACHE).then((c) => c.put(SHELL_INDEX, copy));
           return res;
         })
-        .catch(() => caches.match('/index.html').then((r) => r || caches.match('/'))),
+        .catch(() => caches.match(SHELL_INDEX).then((r) => r || caches.match(SHELL_ROOT))),
     );
     return;
   }

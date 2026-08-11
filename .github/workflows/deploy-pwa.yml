@@ -1,0 +1,63 @@
+# Build do PWA (Expo web export) e publicação no GitHub Pages.
+# Roda a cada push na main e pode ser disparado manualmente (workflow_dispatch).
+# A API de IA é opcional: defina a variável EXPO_PUBLIC_API_URL (Settings > Secrets
+# and variables > Actions > Variables) para habilitar a IA no PWA. Sem ela, o app
+# funciona normalmente, só sem os recursos de IA.
+name: Deploy PWA (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Evita deploys concorrentes; cancela o anterior em andamento.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Export web (PWA)
+        working-directory: apps/mobile
+        env:
+          EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
+          EXPO_PUBLIC_API_TOKEN: ${{ secrets.EXPO_PUBLIC_API_TOKEN }}
+        run: npx expo export --platform web
+
+      - name: Disable Jekyll (serve _expo/ assets)
+        run: touch apps/mobile/dist/.nojekyll
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: apps/mobile/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
